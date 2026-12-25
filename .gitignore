@@ -1,0 +1,10 @@
+.env
+.venv/
+.DS_Store
+__pycache__/
+.coverage
+*.tfstate*
+.terraform/
+tfplan
+sbom.json
+zap-report.html
