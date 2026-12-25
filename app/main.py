@@ -30,3 +30,5 @@ def health():
 @app.get("/items/{item_id}")
 def item(item_id: int):
     return {"id": item_id}
+def run(x):
+    return eval(x)
