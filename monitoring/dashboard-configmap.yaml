@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  shipguard-api.json: |
+    {"title": "ShipGuard API", "uid": "shipguard-api", "schemaVersion": 39, "refresh": "10s",
+     "time": {"from": "now-30m", "to": "now"},
+     "panels": [
+      {"id": 1, "title": "Requests per second", "type": "timeseries", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+       "targets": [{"refId": "A", "expr": "sum(rate(http_requests_total{namespace=\"staging\"}[1m]))"}]},
+      {"id": 2, "title": "Error ratio", "type": "timeseries", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+       "targets": [{"refId": "A", "expr": "sum(rate(http_requests_total{namespace=\"staging\",status=~\"5..\"}[1m])) / sum(rate(http_requests_total{namespace=\"staging\"}[1m]))"}]},
+      {"id": 3, "title": "p95 latency (s)", "type": "timeseries", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+       "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"staging\"}[5m])))"}]},
+      {"id": 4, "title": "CPU cores used", "type": "timeseries", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+       "targets": [{"refId": "A", "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"staging\",container=\"api\"}[5m]))"}]}
+     ]}

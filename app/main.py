@@ -1,7 +1,10 @@
 import time
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from prometheus_client import Counter, Histogram, make_asgi_app
+import asyncio
+import os
+
 
 app = FastAPI()
 REQUESTS = Counter("http_requests_total", "Requests", ["method", "status"])
@@ -30,3 +33,14 @@ def health():
 @app.get("/items/{item_id}")
 def item(item_id: int):
     return {"id": item_id}
+
+if os.getenv("ENABLE_CHAOS") == "true":  # pragma: no cover
+
+    @app.get("/chaos/error")
+    def chaos_error():
+        raise HTTPException(status_code=500, detail="planned failure")
+
+    @app.get("/chaos/slow")
+    async def chaos_slow():
+        await asyncio.sleep(1)
+        return {"slept": 1}
