@@ -1,0 +1,40 @@
+name: dast
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Internal ALB hostname for staging
+        required: true
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::520701146276:role/shipguard-github
+          aws-region: ap-south-1
+      - name: Run ZAP on the scanner instance
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          [[ "$TARGET" =~ ^[A-Za-z0-9.-]+$ ]] || { echo "Bad hostname"; exit 1; }
+          ID=$(aws ec2 describe-instances \
+            --filters Name=tag:Name,Values=shipguard-scanner Name=instance-state-name,Values=running \
+            --query 'Reservations[0].Instances[0].InstanceId' --output text)
+          REPORT="s3://shipguard-reports-520701146276/zap-$GITHUB_RUN_ID.html"
+          CMD=$(aws ssm send-command --instance-ids "$ID" \
+            --document-name AWS-RunShellScript \
+            --parameters "commands=['mkdir -p /tmp/zap && chmod 777 /tmp/zap','docker run --rm -v /tmp/zap:/zap/wrk ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py -t http://$TARGET/openapi.json -f openapi -r report.html -I; rc=\$?','aws s3 cp /tmp/zap/report.html $REPORT','exit \$rc']" \
+            --query Command.CommandId --output text)
+          while true; do
+            sleep 20
+            STATUS=$(aws ssm get-command-invocation --command-id "$CMD" --instance-id "$ID" --query Status --output text)
+            echo "$STATUS"
+            case "$STATUS" in Pending|InProgress|Delayed) ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$CMD" --instance-id "$ID" --query StandardOutputContent --output text
+          echo "Report: $REPORT"
+          [ "$STATUS" = "Success" ]
