@@ -1,0 +1,10 @@
+image:
+  repository: 520701146276.dkr.ecr.ap-south-1.amazonaws.com/shipguard-api
+  digest: ""
+replicas: 2
+env:
+  ENABLE_CHAOS: "false"
+ingress:
+  enabled: false
+serviceMonitor:
+  enabled: false
