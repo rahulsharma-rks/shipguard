@@ -1,5 +1,5 @@
 image:
-  digest: "sha256:e3465532d93a80637328c7b47b529ed6a8e0ece2e1e4404d4af5e53a307bcce7"
+  digest: "sha256:3ab38fe5297658f39bc4118271649a35706dbf5e9c25924e71fa44e8d09d8e0f"
 ingress:
   enabled: true
 env:
