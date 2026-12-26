@@ -94,6 +94,10 @@ kube-prometheus-stack, a ServiceMonitor, a Grafana dashboard (request rate, erro
 - `ApiHighErrorRatio`: more than 1% of requests failing for 5 minutes
 - `ApiHighLatency`: p95 above 300 ms for 10 minutes
 
+![Grafana dashboard for the staging API, with the error ratio near 0.5 during the failure test](docs/screenshots/grafana-dashboard.png)
+
+![ApiHighErrorRatio in Pending state in Prometheus](docs/screenshots/prometheus-alert-pending.png)
+
 Staging has test endpoints (`/chaos/error`, `/chaos/slow`), enabled by `ENABLE_CHAOS`, to cause failures on purpose. See [the RCA](docs/rca-001.md).
 
 ### Phase 10: Evidence and teardown
