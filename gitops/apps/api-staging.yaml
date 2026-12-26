@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: api-staging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rahulsharma-rks/shipguard
+    targetRevision: main
+    path: helm/api
+    helm:
+      valueFiles:
+        - ../../gitops/values-staging.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
